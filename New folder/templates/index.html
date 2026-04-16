@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: 4rem 1rem;">
+    <h1 style="font-size: 3rem; font-weight: 800; color: var(--text-main); margin-bottom: 1.5rem; letter-spacing: -0.025em;">
+        Find Your Dream Job Today
+    </h1>
+    <p style="font-size: 1.15rem; color: var(--text-muted); max-width: 650px; margin: 0 auto 3rem; line-height: 1.6;">
+        Discover opportunities, connect with top employers, and shape your career path with our modern job portal platform.
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 5rem;">
+        {% if not session.get('user_id') %}
+            <a href="{{ url_for('register') }}" class="btn-primary" style="font-size: 1rem; padding: 0.8rem 2rem;">Get Started</a>
+        {% endif %}
+        <a href="{{ url_for('job_listings') }}" class="btn-outline" style="font-size: 1rem; padding: 0.8rem 2rem; background: white;">Browse Jobs</a>
+    </div>
+
+    <!-- Features -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; text-align: left;">
+        <div class="card" style="margin-bottom:0">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-bottom: 1rem;">For Seekers</h3>
+            <p style="color: var(--text-muted); line-height: 1.5;">Create a profile, browse thousands of jobs across multiple industries, and apply with a single click.</p>
+        </div>
+        <div class="card" style="margin-bottom:0">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 1rem;">For Employers</h3>
+            <p style="color: var(--text-muted); line-height: 1.5;">Post your job openings and instantly reach out to a large pool of qualified candidates.</p>
+        </div>
+        <div class="card" style="margin-bottom:0">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: #10b981; margin-bottom: 1rem;">Seamless Matching</h3>
+            <p style="color: var(--text-muted); line-height: 1.5;">Our refined dashboard makes managing applications and assessing talents easier than ever.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

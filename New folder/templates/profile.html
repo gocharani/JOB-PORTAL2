@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <!-- Profile Banner Card -->
+    <div class="profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-info">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div class="profile-avatar">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <a href="{{ url_for('dashboard') }}" class="btn-outline" style="margin-top:1rem; padding:0.4rem 0.8rem; background:white;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Cancel
+                </a>
+            </div>
+            
+            <h2 class="profile-name">{{ session.get('user_name', 'User Name') }}</h2>
+            <span class="badge-gray">{{ session.get('user_role', 'Role') }}</span>
+        </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="card">
+        <h2 style="font-size:1.15rem; font-weight:600; margin-bottom:1.5rem; color:var(--text-main);">Edit Profile</h2>
+        
+        <form method="POST" action="">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" class="form-control" value="{{ user.name if user else session.get('user_name', '') }}" required>
+            </div>
+            
+            {% if session.get('user_role') == 'Seeker' %}
+            <div class="form-group">
+                <label>Resume Link (LinkedIn, Portfolio, or Drive link)</label>
+                <input type="url" name="resume_link" class="form-control" placeholder="https://..." value="{{ user.resume_link if user else '' }}" required>
+            </div>
+            {% else %}
+            <div class="form-group">
+                <label>Company Name</label>
+                <input type="text" name="company_name" class="form-control" placeholder="Your company name" value="{{ user.company_name if user else '' }}" required>
+            </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label>About Me / Professional Summary</label>
+                <textarea name="about_me" class="form-control" rows="4" placeholder="Write about your background, skills, and goals..." required>{{ user.about_me if user and user.about_me else '' }}</textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    Save Changes
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn-outline" style="border:none; background:transparent;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

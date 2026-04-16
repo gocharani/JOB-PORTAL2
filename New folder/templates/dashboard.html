@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome back, {{ session['user_name'] }}</h1>
+    {% if session['user_role'] == 'Employer' %}
+    <p>Manage your job postings and review applicants</p>
+    {% else %}
+    <p>Track your job applications and discover new roles</p>
+    {% endif %}
+</div>
+
+{% if session['user_role'] == 'Employer' %}
+<!-- Employer Metrics -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Active Jobs</h3>
+            <span class="value">{{ jobs|length }}</span>
+        </div>
+        <div class="metric-icon icon-blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Total Applications</h3>
+            <span class="value">{{ applications|length }}</span>
+        </div>
+        <div class="metric-icon icon-green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Shortlisted</h3>
+            <span class="value">{{ shortlisted_count }}</span>
+        </div>
+        <div class="metric-icon icon-yellow">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-info">
+            <h3>Pending Review</h3>
+            <span class="value">{{ pending_count }}</span>
+        </div>
+        <div class="metric-icon icon-red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+            <h2>Your Job Postings</h2>
+            <a href="{{ url_for('post_job') }}" class="btn-outline">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Post Job
+            </a>
+        </div>
+        
+        {% if jobs %}
+            <div style="display:flex; flex-direction: column; gap:1rem;">
+            {% for job in jobs %}
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:1px solid var(--border); border-radius:8px;">
+                <div>
+                    <h3 style="font-size:1rem; font-weight:600; color:var(--text-main); margin-bottom:0.25rem;">{{ job.title }}</h3>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">Posted on {{ job.posted_at.strftime('%Y-%m-%d') if job.posted_at else 'Recently' }}</p>
+                </div>
+                <span class="badge-gray" style="background:#e0e7ff; color:var(--primary);">Active</span>
+            </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <p>No jobs posted yet</p>
+                <a href="{{ url_for('post_job') }}" class="btn-primary">Post Your First Job</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Employer Applications table -->
+    <div class="card" style="grid-column: 1 / -1; margin-bottom:0">
+        <h2 style="font-size:1.15rem; font-weight:600; color:var(--text-main); margin-bottom:1.5rem;">Received Applications</h2>
+        {% if applications %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border); color: var(--text-muted);">
+                        <th style="padding: 1rem;">Candidate</th>
+                        <th style="padding: 1rem;">Job Title</th>
+                        <th style="padding: 1rem;">Applied</th>
+                        <th style="padding: 1rem;">Resume</th>
+                        <th style="padding: 1rem;">Action / Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 1.5rem 1rem;">
+                            <div style="font-weight: 600; font-size:1.05rem;">{{ app.applicant_name }}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">{{ app.email }}</div>
+                            {% if app.about_me %}
+                            <div style="font-size: 0.85rem; color: var(--text-main); background: #f8fafc; padding: 0.5rem; border-radius: 4px; max-width: 300px; white-space: normal; line-height: 1.4;">
+                                <strong>About: </strong>{{ app.about_me }}
+                            </div>
+                            {% else %}
+                            <span style="font-size: 0.8rem; color: #f59e0b; font-style: italic;">Profile incomplete</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.5rem 1rem;">{{ app.job_title }}</td>
+                        <td style="padding: 1.5rem 1rem;">{{ app.applied_at.strftime('%b %d, %Y') if app.applied_at else 'Recent' }}</td>
+                        <td style="padding: 1.5rem 1rem;">
+                            {% if app.resume_link %}
+                            <a href="{{ app.resume_link }}" target="_blank" style="color:var(--primary); font-weight:500; text-decoration:none; display:flex; align-items:center; gap:0.25rem;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                Resume
+                            </a>
+                            {% else %}
+                            <span style="color:var(--text-muted);">Not provided</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.5rem 1rem;">
+                            <form action="{{ url_for('update_application', app_id=app.id) }}" method="POST" style="display:flex; flex-direction:column; gap:0.5rem;">
+                                <select name="status" style="padding:0.4rem; border:1px solid var(--border); border-radius:4px; font-size:0.9rem;">
+                                    <option value="Pending" {{ 'selected' if app.status == 'Pending' else '' }}>Pending</option>
+                                    <option value="Shortlisted" {{ 'selected' if app.status == 'Shortlisted' else '' }}>Shortlisted</option>
+                                    <option value="Selected" {{ 'selected' if app.status == 'Selected' else '' }}>Selected</option>
+                                    <option value="Rejected" {{ 'selected' if app.status == 'Rejected' else '' }}>Rejected</option>
+                                </select>
+                                <button type="submit" class="btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; width:100%;">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);">No applications received yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card" style="margin-bottom:0">
+        <h2 style="font-size:1.15rem; font-weight:600; color:var(--text-main); margin-bottom:1.5rem;">Quick Actions</h2>
+        <div class="action-list">
+            <a href="{{ url_for('post_job') }}" class="action-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                Post New Job
+            </a>
+            <a href="{{ url_for('job_listings') }}" class="action-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                View All Jobs
+            </a>
+            <a href="{{ url_for('profile') }}" class="action-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                Edit Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Seeker Dashboard -->
+<div class="dashboard-grid">
+    <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+            <h2>Your Applications</h2>
+        </div>
+        
+        {% if applied_jobs %}
+            <div style="display:flex; flex-direction: column; gap:1rem;">
+            {% for job in applied_jobs %}
+            <div style="padding:1.5rem; border:1px solid var(--border); border-radius:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                    <div>
+                        <h3 style="font-size:1.1rem; font-weight:600; color:var(--text-main); margin-bottom:0.25rem;">{{ job.title }}</h3>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">{{ job.company }} • Applied: {{ job.applied_at.strftime('%b %d, %Y') if job.applied_at else 'Recent' }}</p>
+                    </div>
+                </div>
+                
+                <!-- Status Tracker UI -->
+                <div style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <p style="font-size:0.85rem; font-weight:600; color:var(--text-muted); margin-bottom:0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Application Tracker</p>
+                    <div style="display: flex; align-items: center; justify-content: space-between; position: relative;">
+                        <!-- Progress Line -->
+                        <div style="position: absolute; top: 50%; left: 10%; right: 10%; height: 3px; background: var(--border); z-index: 1; transform: translateY(-50%);"></div>
+                        {% if job.status == 'Selected' %}
+                        <div style="position: absolute; top: 50%; left: 10%; width: 80%; height: 3px; background: #10b981; z-index: 2; transform: translateY(-50%); transition: width 0.5s ease;"></div>
+                        {% elif job.status == 'Shortlisted' %}
+                        <div style="position: absolute; top: 50%; left: 10%; width: 40%; height: 3px; background: #eab308; z-index: 2; transform: translateY(-50%); transition: width 0.5s ease;"></div>
+                        {% elif job.status == 'Rejected' %}
+                        <div style="position: absolute; top: 50%; left: 10%; width: 80%; height: 3px; background: #ef4444; z-index: 2; transform: translateY(-50%); transition: width 0.5s ease;"></div>
+                        {% else %}
+                        <div style="position: absolute; top: 50%; left: 10%; width: 0%; height: 3px; background: var(--primary); z-index: 2; transform: translateY(-50%); transition: width 0.5s ease;"></div>
+                        {% endif %}
+
+                        <!-- Step 1: Applied -->
+                        <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; background: white; padding: 0 0.5rem;">
+                            <div style="width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #2563eb; color: white; display:flex; align-items:center; justify-content:center; margin-bottom: 0.25rem;">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </div>
+                            <span style="font-size:0.75rem; font-weight:600; color:#2563eb;">Applied</span>
+                        </div>
+                        
+                        <!-- Step 2: In Review / Shortlisted -->
+                        <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; background: white; padding: 0 0.5rem;">
+                            {% if job.status in ['Shortlisted', 'Selected'] %}
+                                <div style="width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #eab308; color: white; display:flex; align-items:center; justify-content:center; margin-bottom: 0.25rem;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <span style="font-size:0.75rem; font-weight:600; color:#eab308;">Shortlisted</span>
+                            {% else %}
+                                <div style="width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #e5e7eb; color: #9ca3af; display:flex; align-items:center; justify-content:center; margin-bottom: 0.25rem;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                </div>
+                                <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">In Review</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Step 3: Final Decision -->
+                        <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; background: white; padding: 0 0.5rem;">
+                            {% if job.status == 'Selected' %}
+                            <div style="width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #10b981; color: white; display:flex; align-items:center; justify-content:center; margin-bottom: 0.25rem;">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </div>
+                            <span style="font-size:0.75rem; font-weight:600; color:#10b981;">Selected!</span>
+                            {% elif job.status == 'Rejected' %}
+                            <div style="width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #ef4444; color: white; display:flex; align-items:center; justify-content:center; margin-bottom: 0.25rem;">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </div>
+                            <span style="font-size:0.75rem; font-weight:600; color:#ef4444;">Not Selected</span>
+                            {% else %}
+                            <div style="width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #e5e7eb; color: #9ca3af; display:flex; align-items:center; justify-content:center; margin-bottom: 0.25rem;">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>
+                            </div>
+                            <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">Decision</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <p>You haven't applied for any jobs yet</p>
+                <a href="{{ url_for('job_listings') }}" class="btn-primary">Find Jobs Now</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card" style="margin-bottom:0">
+        <h2 style="font-size:1.15rem; font-weight:600; color:var(--text-main); margin-bottom:1.5rem;">Quick Actions</h2>
+        <div class="action-list">
+            <a href="{{ url_for('job_listings') }}" class="action-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Browse New Jobs
+            </a>
+            <a href="{{ url_for('profile') }}" class="action-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Update Profile
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

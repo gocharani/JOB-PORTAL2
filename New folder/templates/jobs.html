@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Jobs - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Discover Opportunities</h1>
+    <p>Find your next career move from our latest job postings</p>
+</div>
+
+{% if jobs %}
+<div class="jobs-grid">
+    {% for job in jobs %}
+    <div class="job-card">
+        <h3 class="job-title">{{ job.title }}</h3>
+        <p class="job-company">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            {{ job.company }}
+        </p>
+        <span class="badgex">Full Time</span>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            {{ job.description | truncate(120) }}
+        </p>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">
+                Posted: {{ job.posted_at.strftime('%b %d, %Y') }}
+            </span>
+            
+            {% if session.get('user_role') == 'Seeker' %}
+                {% if job.id in applied_job_ids %}
+                    <span style="color: #10b981; font-weight: 500; font-size: 0.9rem; display:flex; align-items:center; gap:0.3rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Applied
+                    </span>
+                {% else %}
+                    <form method="POST" action="{{ url_for('apply_job', job_id=job.id) }}" style="display: inline;">
+                        <button type="submit" class="btn-primary" style="padding: 0.4rem 1rem;">Apply</button>
+                    </form>
+                {% endif %}
+            {% elif not session.get('user_id') %}
+                <a href="{{ url_for('login') }}" class="btn-outline" style="padding: 0.4rem 1rem;">Login to Apply</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+    <p>No jobs available at the moment</p>
+</div>
+{% endif %}
+{% endblock %}
